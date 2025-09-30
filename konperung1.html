@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Peminjaman Ruang Kelas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #024621 0%, #3ceb25 100%);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .tab-button {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 0.6rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .tab-button:hover {
+            background: white;
+            color: #fafafa;
+        }
+        
+        .tab-button.active {
+            background: white;
+            color: #1a6917;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .card h2 {
+            color: #086e34;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+        
+        .rooms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .room-card {
+            background: linear-gradient(135deg, #088730 0%, #06883e 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .room-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .room-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .room-card p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #06622b;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #066c19 0%, #6cdd79 100%);
+            color: white;
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .booking-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        .booking-table th,
+        .booking-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .booking-table th {
+            background: #f8f9fa;
+            color: #086323;
+            font-weight: 600;
+        }
+        
+        .booking-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status.approved {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status.rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .action-btn {
+            padding: 0.4rem 0.8rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: opacity 0.3s;
+        }
+        
+        .action-btn:hover {
+            opacity: 0.8;
+        }
+        
+        .approve-btn {
+            background: #28a745;
+            color: white;
+        }
+        
+        .reject-btn {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            font-size: 2rem;
+            color: #097526;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-card p {
+            color: #666;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .filter-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-group select {
+            padding: 0.5rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .booking-table {
+                font-size: 0.85rem;
+            }
+            
+            .booking-table th,
+            .booking-table td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📚 Sistem Peminjaman Ruang Kelas</h1>
+        <p>Universitas Pembangunan "Veteran" Yogyakarta</p>
+        <p>Teknik Kimia</p>
+        <div class="nav-tabs">
+            <button class="tab-button active" onclick="showPage('user')">Peminjaman</button>
+            <button class="tab-button" id="adminTabBtn" onclick="showAdminLogin()">Admin Panel</button>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- USER PAGE -->
+        <div id="user" class="page active">
+            <div class="card">
+                <h2>Ruangan Tersedia</h2>
+                <div class="rooms-grid" id="roomsGrid"></div>
+            </div>
+            
+            <div class="card">
+                <h2>Riwayat Peminjaman Saya</h2>
+                <table class="booking-table" id="userBookings">
+                    <thead>
+                        <tr>
+                            <th>Ruangan</th>
+                            <th>Tanggal</th>
+                            <th>Waktu</th>
+                            <th>Keperluan</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- ADMIN PAGE -->
+        <div id="admin" class="page">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 id="totalBookings">0</h3>
+                    <p>Total Peminjaman</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="pendingBookings">0</h3>
+                    <p>Menunggu Persetujuan</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="approvedBookings">0</h3>
+                    <p>Disetujui</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>Kelola Peminjaman</h2>
+                <div class="filter-group">
+                    <select id="statusFilter" onchange="filterBookings()">
+                        <option value="all">Semua Status</option>
+                        <option value="pending">Menunggu</option>
+                        <option value="approved">Disetujui</option>
+                        <option value="rejected">Ditolak</option>
+                    </select>
+                    <select id="roomFilter" onchange="filterBookings()">
+                        <option value="all">Semua Ruangan</option>
+                    </select>
+                </div>
+                <table class="booking-table" id="adminBookings">
+                    <thead>
+                        <tr>
+                            <th>Peminjam</th>
+                            <th>NIM</th>
+                            <th>Ruangan</th>
+                            <th>Tanggal</th>
+                            <th>Waktu</th>
+                            <th>Keperluan</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- BOOKING MODAL -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Form Peminjaman</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="bookingForm" onsubmit="submitBooking(event)">
+                <div class="form-group">
+                    <label>Ruangan</label>
+                    <input type="text" id="modalRoom" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Nama Lengkap</label>
+                    <input type="text" id="userName" required>
+                </div>
+                <div class="form-group">
+                    <label>NIM</label>
+                    <input type="text" id="userNIM" required>
+                </div>
+                <div class="form-group">
+                    <label>Tanggal</label>
+                    <input type="date" id="bookingDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Waktu Mulai</label>
+                    <input type="time" id="startTime" required>
+                </div>
+                <div class="form-group">
+                    <label>Waktu Selesai</label>
+                    <input type="time" id="endTime" required>
+                </div>
+                <div class="form-group">
+                    <label>Keperluan</label>
+                    <textarea id="purpose" rows="3" required placeholder="Contoh: Rapat organisasi, Diskusi kelompok, dll"></textarea>
+                </div>
+                <button type="submit" class="btn">Ajukan Peminjaman</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- ADMIN LOGIN MODAL -->
+    <div id="adminLoginModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔐 Login Admin</h2>
+                <button class="close-btn" onclick="closeAdminLogin()">&times;</button>
+            </div>
+            <form id="adminLoginForm" onsubmit="adminLogin(event)">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="adminUsername" required placeholder="admin">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="adminPassword" required placeholder="Masukkan password">
+                </div>
+                <button type="submit" class="btn">Login</button>
+                <p style="margin-top: 1rem; color: #666; font-size: 0.9rem;">
+                </p>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // Data
+        const rooms = [
+            { id: 1, name: 'R II 2', capacity: 30, facility: 'Proyektor, AC, Whiteboard' },
+            { id: 2, name: 'R II 3', capacity: 40, facility: 'Proyektor, AC, Whiteboard, Sound System' },
+            { id: 3, name: 'R III A ', capacity: 25, facility: 'Proyektor, AC' },
+            { id: 4, name: 'R IV ', capacity: 50, facility: 'Proyektor, AC, Whiteboard, Komputer' },
+            { id: 5, name: 'R V', capacity: 35, facility: 'Proyektor, AC, Whiteboard' },
+            { id: 6, name: 'Lab Komputer', capacity: 30, facility: '30 PC, AC, Proyektor' },
+            { id: 7, name: 'Lab Komputer', capacity: 30, facility: '30 PC, AC, Proyektor' },
+            { id: 8, name: 'ald', capacity: 30, facility: '30 PC, AC, Proyektor' }
+        ];
+        
+        let bookings = [];
+        let selectedRoom = null;
+        let isAdminLoggedIn = false;
+        
+        // Admin credentials (ganti sesuai kebutuhan)o
+        const ADMIN_USERNAME = 'admin';
+        const ADMIN_PASSWORD = 'admin321';
+        
+        // Initialize
+        function init() {
+            renderRooms();
+            renderUserBookings();
+            renderAdminBookings();
+            updateStats();
+            populateRoomFilter();
+            
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('bookingDate').min = today;
+        }
+        
+        // Render rooms
+        function renderRooms() {
+            const grid = document.getElementById('roomsGrid');
+            grid.innerHTML = rooms.map(room => `
+                <div class="room-card" onclick="openBookingModal(${room.id})">
+                    <h3>${room.name}</h3>
+                    <p>Kapasitas: ${room.capacity} orang</p>
+                    <p>${room.facility}</p>
+                </div>
+            `).join('');
+        }
+        
+        // Open booking modal
+        function openBookingModal(roomId) {
+            selectedRoom = rooms.find(r => r.id === roomId);
+            document.getElementById('modalRoom').value = selectedRoom.name;
+            document.getElementById('bookingModal').classList.add('active');
+        }
+        
+        // Close modal
+        function closeModal() {
+            document.getElementById('bookingModal').classList.remove('active');
+            document.getElementById('bookingForm').reset();
+        }
+        
+        // Show admin login
+        function showAdminLogin() {
+            if (isAdminLoggedIn) {
+                showPage('admin');
+            } else {
+                document.getElementById('adminLoginModal').classList.add('active');
+            }
+        }
+        
+        // Close admin login
+        function closeAdminLogin() {
+            document.getElementById('adminLoginModal').classList.remove('active');
+            document.getElementById('adminLoginForm').reset();
+        }
+        
+        // Admin login
+        function adminLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            
+            if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+                isAdminLoggedIn = true;
+                closeAdminLogin();
+                showPage('admin');
+                document.getElementById('adminTabBtn').textContent = 'Admin Panel ✓';
+                alert('Login berhasil! Selamat datang Admin.');
+            } else {
+                alert('Username atau password salah!');
+            }
+        }
+        
+        // Submit booking
+        function submitBooking(event) {
+            event.preventDefault();
+            
+            const booking = {
+                id: Date.now(),
+                roomId: selectedRoom.id,
+                roomName: selectedRoom.name,
+                userName: document.getElementById('userName').value,
+                userNIM: document.getElementById('userNIM').value,
+                date: document.getElementById('bookingDate').value,
+                startTime: document.getElementById('startTime').value,
+                endTime: document.getElementById('endTime').value,
+                purpose: document.getElementById('purpose').value,
+                status: 'pending',
+                submittedAt: new Date().toISOString()
+            };
+            
+            bookings.push(booking);
+            closeModal();
+            renderUserBookings();
+            renderAdminBookings();
+            updateStats();
+            
+            alert('Peminjaman berhasil diajukan! Silakan tunggu persetujuan admin.');
+        }
+        
+        // Render user bookings
+        function renderUserBookings() {
+            const tbody = document.querySelector('#userBookings tbody');
+            const userBookingsList = bookings.slice().reverse();
+            
+            tbody.innerHTML = userBookingsList.map(booking => `
+                <tr>
+                    <td>${booking.roomName}</td>
+                    <td>${formatDate(booking.date)}</td>
+                    <td>${booking.startTime} - ${booking.endTime}</td>
+                    <td>${booking.purpose}</td>
+                    <td><span class="status ${booking.status}">${getStatusText(booking.status)}</span></td>
+                </tr>
+            `).join('') || '<tr><td colspan="5" style="text-align:center;">Belum ada peminjaman</td></tr>';
+        }
+        
+        // Render admin bookings
+        function renderAdminBookings() {
+            const tbody = document.querySelector('#adminBookings tbody');
+            const statusFilter = document.getElementById('statusFilter')?.value || 'all';
+            const roomFilter = document.getElementById('roomFilter')?.value || 'all';
+            
+            let filtered = bookings.slice().reverse();
+            
+            if (statusFilter !== 'all') {
+                filtered = filtered.filter(b => b.status === statusFilter);
+            }
+            
+            if (roomFilter !== 'all') {
+                filtered = filtered.filter(b => b.roomName === roomFilter);
+            }
+            
+            tbody.innerHTML = filtered.map(booking => `
+                <tr>
+                    <td>${booking.userName}</td>
+                    <td>${booking.userNIM}</td>
+                    <td>${booking.roomName}</td>
+                    <td>${formatDate(booking.date)}</td>
+                    <td>${booking.startTime} - ${booking.endTime}</td>
+                    <td>${booking.purpose}</td>
+                    <td><span class="status ${booking.status}">${getStatusText(booking.status)}</span></td>
+                    <td>
+                        ${booking.status === 'pending' ? `
+                            <div class="action-buttons">
+                                <button class="action-btn approve-btn" onclick="approveBooking(${booking.id})">Setuju</button>
+                                <button class="action-btn reject-btn" onclick="rejectBooking(${booking.id})">Tolak</button>
+                            </div>
+                        ` : '-'}
+                    </td>
+                </tr>
+            `).join('') || '<tr><td colspan="8" style="text-align:center;">Belum ada peminjaman</td></tr>';
+        }
+        
+        // Approve booking
+        function approveBooking(id) {
+            const booking = bookings.find(b => b.id === id);
+            if (booking) {
+                booking.status = 'approved';
+                renderUserBookings();
+                renderAdminBookings();
+                updateStats();
+                alert(`Peminjaman ${booking.roomName} oleh ${booking.userName} telah disetujui.`);
+            }
+        }
+        
+        // Reject booking
+        function rejectBooking(id) {
+            const booking = bookings.find(b => b.id === id);
+            if (booking && confirm(`Tolak peminjaman ${booking.roomName} oleh ${booking.userName}?`)) {
+                booking.status = 'rejected';
+                renderUserBookings();
+                renderAdminBookings();
+                updateStats();
+            }
+        }
+        
+        // Update stats
+        function updateStats() {
+            document.getElementById('totalBookings').textContent = bookings.length;
+            document.getElementById('pendingBookings').textContent = bookings.filter(b => b.status === 'pending').length;
+            document.getElementById('approvedBookings').textContent = bookings.filter(b => b.status === 'approved').length;
+        }
+        
+        // Populate room filter
+        function populateRoomFilter() {
+            const select = document.getElementById('roomFilter');
+            if (select) {
+                select.innerHTML = '<option value="all">Semua Ruangan</option>' +
+                    rooms.map(room => `<option value="${room.name}">${room.name}</option>`).join('');
+            }
+        }
+        
+        // Filter bookings
+        function filterBookings() {
+            renderAdminBookings();
+        }
+        
+        // Show page
+        function showPage(page) {
+            if (page === 'admin' && !isAdminLoggedIn) {
+                showAdminLogin();
+                return;
+            }
+            
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(page).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // Helpers
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+        
+        function getStatusText(status) {
+            const texts = {
+                pending: 'Menunggu',
+                approved: 'Disetujui',
+                rejected: 'Ditolak'
+            };
+            return texts[status] || status;
+        }
+        
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
